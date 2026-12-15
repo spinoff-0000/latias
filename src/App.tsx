@@ -1,29 +1,43 @@
 import { useState } from 'react';
+import { fetchBlueprint, type Difficulty } from './gemini';
 
 type Step = 'GOAL' | 'BUILD' | 'REVIEW';
-type Difficulty = 'Lv.1 입문' | 'Lv.2 중급' | 'Lv.3 고급';
 
 export function App() {
   const [step, setStep] = useState<Step>('GOAL');
+  const [apiKey, setApiKey] = useState('');
   const [goal, setGoal] = useState('');
   const [difficulty, setDifficulty] = useState<Difficulty>('Lv.2 중급');
+  const [blueprint, setBlueprint] = useState('');
   const [userCode, setUserCode] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  // 1단계 -> 2단계 전환 (나중에 여기에 Gemini API 호출 연결)
-  const handleGenerateBlueprint = () => {
+  // 1단계 -> 2단계 전환 (실제 Gemini API 호출)
+  const handleGenerateBlueprint = async () => {
+    if (!apiKey.trim()) return alert('Gemini API 키를 입력해주세요.');
     if (!goal.trim()) return alert('구현하고 싶은 기능을 입력해주세요.');
-    setStep('BUILD');
+
+    setLoading(true);
+    try {
+      const result = await fetchBlueprint(apiKey.trim(), goal, difficulty);
+      setBlueprint(result);
+      setStep('BUILD');
+    } catch (error) {
+      alert(error instanceof Error ? error.message : '설계도 생성 중 오류가 발생했습니다.');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // 2단계 -> 3단계 전환 (나중에 여기에 코드 리뷰 & 사보타주 API 연결)
+  // 2단계 -> 3단계 전환
   const handleSubmitCode = () => {
     if (!userCode.trim()) return alert('코드를 작성해주세요.');
     setStep('REVIEW');
   };
 
-  // 처음으로 초기화
   const handleReset = () => {
     setGoal('');
+    setBlueprint('');
     setUserCode('');
     setStep('GOAL');
   };
@@ -38,6 +52,19 @@ export function App() {
       {/* STEP 1: 목표 설정 */}
       {step === 'GOAL' && (
         <section>
+          <div style={{ marginBottom: '16px', padding: '12px', background: '#f9f9f9', borderRadius: '6px' }}>
+            <label style={{ display: 'block', fontSize: '14px', marginBottom: '6px', fontWeight: 'bold' }}>
+              Gemini API Key (브라우저 메모리에만 임시 유지됨)
+            </label>
+            <input
+              type="password"
+              style={{ width: '100%', padding: '8px', boxSizing: 'border-box' }}
+              placeholder="AIzaSy... 로 시작하는 무료 API 키 입력"
+              value={apiKey}
+              onChange={(e) => setApiKey(e.target.value)}
+            />
+          </div>
+
           <h2>1. 오늘 직접 구현할 기능은 무엇인가요?</h2>
           <div style={{ marginBottom: '12px' }}>
             <label>난이도 선택: </label>
@@ -56,9 +83,10 @@ export function App() {
           />
           <button
             onClick={handleGenerateBlueprint}
-            style={{ marginTop: '12px', padding: '10px 20px', cursor: 'pointer' }}
+            disabled={loading}
+            style={{ marginTop: '12px', padding: '10px 20px', cursor: loading ? 'wait' : 'pointer' }}
           >
-            설계도 받기 (정답 코드 차단)
+            {loading ? '설계도 생성 중...' : '설계도 받기 (정답 코드 차단)'}
           </button>
         </section>
       )}
@@ -69,9 +97,9 @@ export function App() {
           <h2>2. 설계도 확인 및 직접 구현 ({difficulty})</h2>
           <div style={{ background: '#f5f5f5', padding: '16px', borderRadius: '6px', marginBottom: '16px' }}>
             <strong>[미션 목표]</strong> {goal}
-            <p style={{ margin: '8px 0 0', fontSize: '14px', color: '#333' }}>
-              ※ 이곳에 AI가 생성한 {difficulty} 맞춤형 설계도(의사코드/주석)가 출력됩니다.
-            </p>
+            <pre style={{ whiteSpace: 'pre-wrap', marginTop: '12px', fontSize: '14px', lineHeight: '1.5' }}>
+              {blueprint}
+            </pre>
           </div>
           <textarea
             rows={12}
