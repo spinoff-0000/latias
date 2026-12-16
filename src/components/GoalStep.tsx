@@ -1,4 +1,4 @@
-import type { Difficulty } from '../gemini';
+import type { Difficulty } from '../types/training';
 
 interface GoalStepProps {
   apiKey: string;
@@ -7,7 +7,10 @@ interface GoalStepProps {
   onGoalChange: (value: string) => void;
   difficulty: Difficulty;
   onDifficultyChange: (value: Difficulty) => void;
+  milestoneTitle?: string;
+  hasAccumulatedCode: boolean;
   loading: boolean;
+  onBackToPlan: () => void;
   onGenerateBlueprint: () => void;
 }
 
@@ -18,30 +21,38 @@ export function GoalStep({
   onGoalChange,
   difficulty,
   onDifficultyChange,
+  milestoneTitle,
+  hasAccumulatedCode,
   loading,
+  onBackToPlan,
   onGenerateBlueprint,
 }: GoalStepProps) {
   return (
     <section>
-      <div className="panel panel--subtle">
-        <div className="field-group">
-          <label htmlFor="gemini-api-key" className="field-label">
-            Gemini API Key (브라우저 메모리에만 임시 유지됨)
-          </label>
-          <input
-            id="gemini-api-key"
-            type="password"
-            className="input"
-            placeholder="무료 API 키 입력"
-            value={apiKey}
-            onChange={(e) => onApiKeyChange(e.target.value)}
-          />
+      {!apiKey.trim() && (
+        <div className="panel panel--subtle">
+          <div className="field-group">
+            <label htmlFor="gemini-api-key" className="field-label">
+              Gemini API Key (브라우저 메모리에만 임시 유지됨)
+            </label>
+            <input
+              id="gemini-api-key"
+              type="password"
+              className="input"
+              placeholder="무료 API 키 입력"
+              value={apiKey}
+              onChange={(e) => onApiKeyChange(e.target.value)}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="panel">
         <div className="section-header">
-          <h2 className="section-title">1. 오늘 직접 구현할 기능은 무엇인가요?</h2>
+          <h2 className="section-title">
+            1. {milestoneTitle ? `${milestoneTitle}` : '이번 단계 구현 목표 확인'}
+          </h2>
+          {hasAccumulatedCode && <span className="badge">누적 코드 기반 증분 설계</span>}
         </div>
 
         <div className="field-row">
@@ -71,6 +82,14 @@ export function GoalStep({
         </div>
 
         <div className="actions">
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={onBackToPlan}
+            disabled={loading}
+          >
+            로드맵으로 돌아가기
+          </button>
           <button
             type="button"
             className="btn btn--primary"

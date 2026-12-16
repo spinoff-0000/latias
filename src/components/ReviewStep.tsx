@@ -1,21 +1,23 @@
-import type { Difficulty } from '../gemini';
+import type { Difficulty } from '../types/training';
 import { CodePreview } from './CodePreview';
 import { extractCodeBlock, FormattedContent } from './FormattedContent';
 
 interface ReviewStepProps {
   difficulty: Difficulty;
   reviewResult: string;
+  isLastMilestone: boolean;
   onBackToEditor: () => void;
   onOpenCodeInEditor: (code: string) => void;
-  onReset: () => void;
+  onCompleteMilestone: () => void;
 }
 
 export function ReviewStep({
   difficulty,
   reviewResult,
+  isLastMilestone,
   onBackToEditor,
   onOpenCodeInEditor,
-  onReset,
+  onCompleteMilestone,
 }: ReviewStepProps) {
   const sabotageCode = extractCodeBlock(reviewResult, true);
 
@@ -63,8 +65,10 @@ export function ReviewStep({
             버그 코드로 에디터 열기
           </button>
         )}
-        <button type="button" className="btn btn--primary" onClick={onReset}>
-          훈련 완료 (새 미션 시작)
+        <button type="button" className="btn btn--primary" onClick={onCompleteMilestone}>
+          {isLastMilestone
+            ? '마일스톤 완료 (최종 코드 저장)'
+            : '마일스톤 완료 (다음 단계로)'}
         </button>
       </div>
     </section>
