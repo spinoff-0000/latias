@@ -1,32 +1,87 @@
-# React + TypeScript + Vite
+# Latias (라티아스)
+> **AI 시대, '복붙 기계'가 아닌 '진짜 설계자'로 성장하기 위한 실전형 역설계(Reverse Engineering) 코딩 트레이너**
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+---
 
-Currently, two official plugins are available:
+## 1. 프로젝트 배경 (Why Latias?)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+생성형 AI의 발전으로 누구나 프롬프트 몇 줄이면 작동하는 코드를 순식간에 뽑아낼 수 있는 시대가 되었다. 하지만 이 편리함 이면에는 개발 입문자와 주니어들이 겪는 **두 가지 깊은 딜레마**가 존재한다.
 
-## React Compiler
+1. **기존 학습 방식의 한계 (클론 코딩의 지루함):**
+   남이 짜놓은 코드를 따라 치는 클론 코딩이나 이론 위주의 학습은 내가 직접 만들고 싶은 프로덕트를 만드는 재미가 없으며, 막상 백지상태에서 실전 문제에 부딪히면 아무것도 구현하지 못하게 만든다.
+2. **AI 의존으로 인한 실력 정체와 불안감:**
+   AI가 작성해 준 완성 코드를 그대로 복사·붙여넣기 하며 기능을 구현하면 속도는 빠르지만, 데이터 흐름과 원리를 이해하지 못한 채 '조립공'에 머물게 된다. 결국 에러가 발생했을 때 스스로 디버깅하지 못하고, "이대로 진짜 개발자로 성장할 수 있을까?"라는 불안감에 빠진다.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**Latias**는 이 딜레마를 해결하기 위해 탄생했다. 
+AI를 '정답 코드를 대신 짜주는 대필가'가 아니라, **'정답을 숨긴 채 설계도와 의도적인 버그를 던져주는 까다로운 사수'**로 재정의하여, 사용자가 **직접 만들고 싶은 기능을 구현하면서 동시에 실전 코딩 근육을 기를 수 있도록 돕는 학습 파트너**를 목표로 한다.
 
-## Expanding the Oxlint configuration
+---
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+## 2. 핵심 목표 (Core Goals)
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+* **직접 만드는 재미와 학습의 결합:** 정해진 예제 문제가 아닌, 사용자가 실제로 구현하고 싶은 기능과 프로덕트를 주제로 학습한다.
+* **능동적 사고 강제 (No Copy-Paste):** AI가 완성된 코드를 직접 제공하지 않고, 구현을 위한 **데이터 흐름과 단계별 의사코드(설계도)**만 제시하여 사용자가 직접 타이핑하고 부딪히도록 유도한다.
+* **디버깅 중심의 체화 (Intentional Bug):** 사용자가 작성한 코드에 AI가 코드 리뷰를 제공하고, 의도적으로 버그를 심어 역추적하게 만듦으로써 지식이 휘발되지 않고 완전히 체화되도록 훈련한다.
+* **가볍고 지속 가능한 1인 프로덕트:** 복잡한 서버 인프라 없이 클라이언트 중심으로 가볍게 동작하며, 실제 사용자 피드백을 바탕으로 빠르게 개선되는 실전형 웹 애플리케이션을 지향한다.
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+---
+
+## 3. 핵심 동작 루프 (MVP Core Loop)
+
+1. **목표 설정 (Goal):** 사용자가 오늘 구현하고 싶은 작은 기능 또는 로직을 입력한다.
+2. **설계도 제시 (Blueprint):** AI가 완성 코드를 차단한 상태에서, 핵심 로직의 흐름과 구현 단계(의사코드), 힌트 키워드만 제공한다.
+3. **직접 구현 (Build):** 사용자가 설계도를 바탕으로 직접 코드를 작성하고 제출한다.
+4. **리뷰 및 버그 퀴즈 (Review & Sabotage):** AI가 제출된 코드의 개선점을 짚어주고, 해당 코드에 일부러 결함을 심은 문제를 출제하여 사용자가 원인을 추적하고 수정하게 한다.
+
+---
+
+## 4. 기술 스택 (Tech Stack - MVP)
+
+* **Frontend:** React, TypeScript, Vite
+* **Linter:** Oxlint
+* **Hosting:** Vercel / Cloudflare Pages (예정)
+* **AI Integration:** OpenAI / Gemini API (BYOK 방식 우선 적용 예정)
+
+---
+
+## 5. 왜 Latias를 써야 하는가?
+
+> **"단순히 프롬프트만 씌운 채팅창이라면 존재할 이유가 없다. Latias는 AI 모델이 아니라 '강제된 훈련 환경(UX)'을 제공한다."**
+
+### 1) 인간의 나약함을 막아주는 '강제적 상태 머신(State Machine)'
+* **일반 AI 채팅창의 한계:** 유저가 "정답 코드는 주지 말고 힌트만 줘"라고 설정해도, 막히고 지치면 결국 "그냥 전체 코드 다 짜줘"라고 입력하게 되어 학습 루프가 즉시 무너진다.
+* **Latias의 해법:** 자유 대화형 채팅창을 없애고 **[Step 1: 설계도 확인 → Step 2: 직접 코드 작성 → Step 3: 버그 역추적]**으로 이어지는 단계별 잠금 UX를 강제한다. 시스템 레벨에서 완성 코드 생성을 차단하여 유저가 도망치지 못하게 가둔다.
+
+### 2) 다단계 프롬프트 체이닝과 인터페이스 분리
+* **일반 AI 채팅창의 한계:** 하나의 기능을 학습하기 위해 매번 페르소나 부여, 의사코드 요청, 코드 리뷰, 버그 주입을 수동으로 지시해야 하며, 긴 대화 속에서 맥락이 섞인다.
+* **Latias의 해법:** 복잡한 프롬프트 설계 없이 버튼 클릭 한 번으로 각 단계가 전환되며, 설계도 영역(좌측/상단)과 코드 작성 에디터(우측/하단)가 분리된 전용 훈련장 인터페이스를 제공한다.
+
+### 3) 휘발되지 않는 실전 오답 노트 (성장 데이터 축적)
+* **일반 AI 채팅창의 한계:** 어제 막혔던 로직이나 자주 틀리는 실수가 채팅방 스크롤 속에 묻혀 버린다.
+* **Latias의 해법:** 내가 직접 구현한 기능 히스토리, AI의 리뷰 포인트, 해결한 버그 유형을 구조화된 기록으로 남겨 '나만의 실전 코딩 오답 노트'로 축적한다.
+
+---
+
+## 6. 개발 절대 원칙 (Do's & Don'ts)
+
+기능을 추가하거나 UI를 설계할 때 아래 기준에 어긋나면 과감히 버린다.
+
+* **DON'T:** 자유로운 대화형 채팅창(Chat UI)을 만들지 않는다.
+* **DON'T:** 어떤 상황에서도 AI가 완성된 정답 코드를 통째로 출력하게 두지 않는다.
+* **DO:** 모든 화면은 '현재 유저가 어떤 훈련 단계에 있는가(State)'를 명확히 보여주어야 한다.
+* **DO:** 유저가 직접 키보드로 코드를 타이핑하고 수정하는 영역을 화면의 중심으로 둔다.
+
+## +
+Phase 1: 기획 및 스펙 정의 (Architect Mode — 제한적 대화 허용)
+
+유저가 만들고 싶은 프로젝트 아이디어를 자유롭게 입력하고 AI와 티키타카하며 요구사항, 기술 스택, 구현할 기능 목록(Task List)을 쪼개는 단계다.
+
+단, 이 단계에서도 AI 시스템 프롬프트에 "기획과 구조 설계만 논의하고, 어떤 경우에도 실제 소스 코드는 출력하지 않는다"는 제약이 걸려 있다.
+
+논의가 끝나면 AI가 대화 내용을 요약해 [오늘 구현할 기능 카드 1, 2, 3] 형태로 구조화된 태스크를 뽑아준다.
+
+Phase 2: 실전 구현 및 훈련 (Builder Mode — 상태 머신 강제)
+
+유저가 태스크 카드 중 하나를 선택해 구현에 들어가면, 이제 자유 채팅창은 잠기고 [설계도(의사코드) 확인 → 코드 직접 입력 → 리뷰 및 버그 퀴즈]로 이어지는 전용 훈련 화면으로 전환된다.
+
+만약 구현 중에 모르는 개념이 생겨 질문하고 싶다면, 우측 사이드바의 '개념 질문 전용 미니 챗'에서만 질문할 수 있게 하되, 여기 역시 완성 코드 출력은 차단되고 원리 설명이나 공식 문서 키워드만 알려준다.
