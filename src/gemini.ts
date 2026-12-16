@@ -36,7 +36,7 @@ export async function fetchBlueprint(
                     },
                 ],
                 generationConfig: {
-                    maxOutputTokens: 2048,
+                    maxOutputTokens: 8192,
                 },
             }),
         }
@@ -83,7 +83,7 @@ export async function fetchCodeReview(
                     },
                 ],
                 generationConfig: {
-                    maxOutputTokens: 2048,
+                    maxOutputTokens: 8192,
                 },
             }),
         }
