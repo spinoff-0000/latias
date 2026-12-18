@@ -372,6 +372,108 @@
   color: #f85149;
 }
 
+.roadmap-meta {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.roadmap-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-muted);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.progress-fill {
+  height: 100%;
+  background-color: var(--accent-btn);
+  transition: width 0.25s ease;
+}
+
+.milestone-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.milestone-card {
+  width: 100%;
+  text-align: left;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.milestone-card:hover {
+  border-color: #8b949e;
+}
+
+.milestone-card--active {
+  border-color: var(--accent-primary);
+  background-color: rgba(56, 139, 253, 0.08);
+}
+
+.milestone-card--done {
+  border-color: rgba(46, 160, 67, 0.45);
+}
+
+.milestone-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.milestone-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.milestone-desc {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.milestone-status {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: var(--bg-canvas);
+  color: var(--text-muted);
+  border: 1px solid var(--border-default);
+}
+
+.milestone-status--active {
+  color: var(--accent-primary);
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft);
+}
+
+.milestone-status--done {
+  color: #3fb950;
+  border-color: rgba(63, 185, 80, 0.4);
+  background-color: rgba(46, 160, 67, 0.15);
+}
+
 .goal-banner {
   display: flex;
   flex-wrap: wrap;

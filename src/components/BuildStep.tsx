@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Difficulty } from '../gemini';
+import type { Difficulty } from '../types/training';
 import { CodePreview } from './CodePreview';
 import { FormattedContent } from './FormattedContent';
 

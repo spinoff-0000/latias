@@ -1,8 +1,8 @@
 import { Fragment } from 'react';
-
-export type Step = 'GOAL' | 'BUILD' | 'REVIEW';
+import type { Step } from '../types/training';
 
 const STEPS: { id: Step; label: string }[] = [
+  { id: 'PLAN', label: '0. PLAN' },
   { id: 'GOAL', label: '1. GOAL' },
   { id: 'BUILD', label: '2. BUILD' },
   { id: 'REVIEW', label: '3. REVIEW' },
