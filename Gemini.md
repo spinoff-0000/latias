@@ -1,36 +1,32 @@
-# Latias Project Agent Rules
+# Latias Project Agent Rules (`Gemini.md`)
 
-## 1. Core Architecture & Constraints
-- **Tech Stack:** React, TypeScript, Vite (No backend server, pure client-side).
-- **AI Integration:** Use `fetch` directly against `gemini-3.5-flash-lite` with BYOK (Bring Your Own Key). Never hardcode API keys.
-- **Pedagogical Rule:** Never let the AI output full solution code in Step 1 (Blueprint). Always enforce the 3-step state machine (`GOAL` -> `BUILD` -> `REVIEW`).
+> **문서 참조 체계:**
+> - 공통 개발 규칙, 기술 제약, 작업 워크플로우, 고위험 검수 기준은 [AGENTS.md](file:///e:/prjct/latias/AGENTS.md)를 정본(SSOT)으로 따른다.
+> - 현재 시스템 상태 머신, 데이터 스키마, API 계약, 컴포넌트 구조는 [SPEC.md](file:///e:/prjct/latias/SPEC.md)를 참조한다.
+> - AI 오작동 및 트러블슈팅 누적 기록은 [ANTIPATTERNS.md](file:///e:/prjct/latias/ANTIPATTERNS.md)를 참조한다.
 
-## 2. Coding & Performance Standards
-- Keep dependencies minimal. Do not install heavy UI libraries unless explicitly requested.
-- Maintain strict TypeScript types (`no any`).
-- Keep components modular, but avoid over-engineering folder structures for this MVP.
+---
 
-## 3. Agent Workflow (Mandatory)
-- **Plan First:** Before modifying multiple files or adding dependencies, briefly outline the plan and wait for confirmation.
-- **Verify:** After editing code, run `npm run build` (or type-check) to ensure zero TypeScript or build errors before finishing.
+## 1. Product Purpose & Pedagogical Rules (라티아스 핵심 의도)
+- **Core Concept:** AI 코드 복붙 의존성을 방지하는 능동형 코딩 훈련 워크벤치.
+- **4-Step Loop (`PLAN` → `GOAL` → `BUILD` → `REVIEW`):**
+  - `PLAN` (Step 0): 사용자가 프로젝트 주제를 입력하면 3~4단계 마일스톤 로드맵을 생성하고 `localStorage`에 누적 세션을 관리한다.
+  - `GOAL` (Step 1): 현재 마일스톤 목표와 이전 `accumulatedCode`를 기반으로 **완성 정답 코드가 아닌** 증분 설계도/스캐폴딩만 생성한다.
+  - `BUILD` (Step 2): 사용자가 누적 코드 기반 에디터에 직접 코드를 구현하고 `CodePreview`(`<iframe>`)로 실시간 실행 결과를 확인한다.
+  - `REVIEW` (Step 3): 실무 관점 코드 리뷰와 의도적 버그 1개를 심은 **돌발 버그 미션(Sabotage)**을 출제하고, 완료 시 검증된 코드를 `accumulatedCode`에 누적 저장한 뒤 다음 마일스톤으로 전환한다.
+- **난이도별 3단계 스캐폴딩 원칙:**
+  - `Lv.1 입문`: 파슨스 문제(Parsons Problem — 최상단 `[코드 조각 은행]` 무작위 제공 + 배치 위치 주석).
+  - `Lv.2 중급`: 클로즈 테스트(Cloze Test — 뼈대 제공 + 핵심 키워드/조건식만 `/* ___ */` 빈칸 처리).
+  - `Lv.3 고급`: 명세 기반 구현(Spec-driven — 코드 조각 없이 동작 원리·입출력·예외 명세만 제시).
+- **Pedagogical Guardrail:** Step 1(`fetchBlueprint`)에서 완성된 정답 코드를 절대 출력하지 않는다.
 
-# Project Context & Intent: Latias (라티아스)
+---
 
-## 1. Product Purpose (왜 만드는가?)
-- **Core Concept:** AI 코드 복붙 의존성을 방지하는 능동형 코딩 훈련 서비스.
-- **3-Step Loop:**
-  1. `GOAL`: 사용자가 구현 목표와 난이도(Lv.1~3)를 입력하면, AI가 정답 코드가 아닌 '설계도/빈칸/명세서'만 제공.
-  2. `BUILD`: 사용자가 설계도를 보고 에디터에 직접 코드를 구현.
-  3. `REVIEW`: AI가 실무 관점 코드 리뷰를 수행하고, 제출 코드에 의도적 버그 1개를 심은 '돌발 버그 미션(Sabotage)'을 출제.
-
-## 2. Portfolio & Sprint Constraints (개발 기조)
-- **Goal:** 빠른 실전 배포를 목표로 하는 1주 스프린트 MVP 포트폴리오 프로젝트.
-- **Architecture:** 순수 클라이언트 사이드(React + TypeScript + Vite) + BYOK(`gemini-3.5-flash-lite` 직접 `fetch`). 백엔드 서버나 DB를 추가하지 않는다.
-- **Communication Style:** 불필요한 인사말이나 미사여구 없이 팩트와 코드 변경 내역 위주로 간결하게 응답한다.
-
-
-현재 상태와 목표 (What): 어떤 화면/기능을 바꿀 것인지 한 줄로 명시
-
-건드릴 파일 제한 (Where): 수정 범위를 특정 파일로 한정 (에이전트 폭주 방지)
-
-완료 조건 (Verify): 빌드가 통과하거나 특정 동작이 되어야 끝난다는 기준 제시
+## 2. Gemini API & Communication Rules
+- **AI Integration:** `src/services/gemini.ts`에서 `gemini-3.5-flash-lite` 직접 `fetch` 호출 (BYOK, API 키는 브라우저 메모리 전용).
+- **Portfolio / MVP 기조:** 빠른 실전 배포를 목표로 하는 순수 클라이언트 사이드 프로젝트로, 과도한 엔지니어링을 지양한다.
+- **Communication Style:** 불필요한 인사말이나 미사여구 없이 팩트, 코드 변경 내역, 검증 결과 위주로 간결하게 응답한다.
+- **작업 지시 권장 포맷:**
+  - **현재 상태와 목표 (What):** 어떤 화면/기능을 바꿀 것인지 한 줄로 명시
+  - **건드릴 파일 제한 (Where):** 수정 범위를 특정 파일로 한정
+  - **완료 조건 (Verify):** 빌드 통과 또는 동작 검증 기준 제시
