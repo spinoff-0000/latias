@@ -16,3 +16,28 @@ export interface ProjectSession {
   currentStepIndex: number;
   accumulatedCode: string;
 }
+
+export type BlueprintMode = 'parsons' | 'cloze';
+
+export interface BlueprintSlot {
+  id: string;
+  hint: string;
+}
+
+export interface CodeBlockItem {
+  id: string;
+  code: string;
+}
+
+export interface StructuredBlueprint {
+  mode: BlueprintMode;
+  summary: string;
+  template: string;
+  slots: BlueprintSlot[];
+  blocks: CodeBlockItem[];
+}
+
+export interface BlueprintResult {
+  rawText: string;
+  structured: StructuredBlueprint | null;
+}

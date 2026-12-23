@@ -48,3 +48,9 @@
 - **원인:** 기능 구현 후 문서를 동시에 동기화하는 프로세스가 없었음.
 - **해결책:** `AGENTS.md`(규칙 정본), `SPEC.md`(시스템 SSOT), `ANTIPATTERNS.md`(실패 기록), `Gemini.md`(제품 의도·Gemini 전용)로 역할을 분리하고, 코드 변경 시 `SPEC.md` 동시 동기화를 필수 워크플로우로 지정.
 - **규칙 반영:** `AGENTS.md` 1장·4장 및 `AI_DEV_MANUAL.md`에 반영.
+
+### [2026-12-18] Lv.1 주석 기반 코드 조각 배치의 초보자 UX 장벽 및 AI 정답 번호 스포일러
+- **증상:** `Lv.1 입문`에서 자유 텍스트 프롬프트로 파슨스 문제를 출제했을 때, AI가 본문 주석에 `/* 여기에 4번 조각 배치 */`처럼 정답 번호를 스포일러하고 HTML/CSS 은행을 쪼개며, 사용자가 주석 기호를 지우고 `Ctrl+X`로 붙여넣다 구문 오류를 내기 쉬움.
+- **원인:** AI에게 UI 포장까지 텍스트 주석 형식으로 맡겼기 때문.
+- **해결책:** AI는 `responseSchema`를 통해 `template`(`{{slot_id}}` 포함) + `slots` + `blocks` JSON만 생성하게 하고, 프론트엔드(`normalizeStructuredBlueprint`)에서 수신 직후 `blocks`를 **1회만 셔플 고정**한 뒤 `InteractiveWorkbench`가 듀오링고형 클릭 조립(`Lv.1`)·인라인 빈칸 입력(`Lv.2`)으로 포장. JSON 실패 시 자유 에디터(`textarea`) Fallback 적용.
+- **규칙 반영:** `SPEC.md` 4.2절 및 5장에 반영.

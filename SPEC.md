@@ -52,6 +52,31 @@ export interface ProjectSession {
   currentStepIndex: number;
   accumulatedCode: string;
 }
+
+export type BlueprintMode = 'parsons' | 'cloze';
+
+export interface BlueprintSlot {
+  id: string;
+  hint: string;
+}
+
+export interface CodeBlockItem {
+  id: string;
+  code: string;
+}
+
+export interface StructuredBlueprint {
+  mode: BlueprintMode;
+  summary: string;
+  template: string;
+  slots: BlueprintSlot[];
+  blocks: CodeBlockItem[];
+}
+
+export interface BlueprintResult {
+  rawText: string;
+  structured: StructuredBlueprint | null;
+}
 ```
 
 - **브라우저 저장소 (`localStorage`):**
@@ -69,14 +94,15 @@ export interface ProjectSession {
 - `generationConfig`: `maxOutputTokens: 4096`, `responseMimeType: 'application/json'`, `responseSchema` (객체 `{ id, title, description }` 배열 강제).
 - 단일 HTML/CSS/JS 파일로 점진적 확장이 가능한 3~4단계 마일스톤 반환. `normalizeMilestones`에서 최대 4개까지 정규화(`completed: false`).
 
-### 4.2 `fetchBlueprint(apiKey, goal, difficulty, accumulatedCode = ''): Promise<string>`
-- `generationConfig`: `maxOutputTokens: 8192`.
+### 4.2 `fetchBlueprint(apiKey, goal, difficulty, accumulatedCode = ''): Promise<BlueprintResult>`
 - **교육적 제약:** 완성된 정답 코드 출력 금지.
 - **난이도별 3단계 스캐폴딩:**
-  - `Lv.1 입문`: **파슨스 문제(Parsons Problem)** — 최상단 주석 `[코드 조각 은행 - 아래 조각들을 올바른 위치에 배치하세요]`에 코드 조각을 무작위 순서로 번호 매겨 제시하고, 본문에는 배치 위치 주석만 표시.
-  - `Lv.2 중급`: **클로즈 테스트(Cloze Test)** — 전체 뼈대와 보조 코드는 제공하고 핵심 키워드·속성값·메서드·조건식만 `/* ___ */` 또는 `___` 빈칸 처리.
-  - `Lv.3 고급`: **명세 기반 구현(Spec-driven)** — 코드 조각 없이 동작 원리·입출력·예외 처리 조건만 주석/텍스트 명세로 제공.
-- **증분 설계(Incremental):** `accumulatedCode`가 비어 있지 않으면 프롬프트에 기존 코드를 포함시키고, 기존 코드 전체 재출력 없이 수정·추가 위치와 변경 명세만 작성하도록 지시.
+  - `Lv.1 입문` (`parsons`): `responseMimeType: 'application/json'` + `responseSchema`로 `{ summary, template, slots, blocks }` 수신. `template`의 4~8곳에 `{{slot_id}}` 배치, `slots`에 정답 번호/코드 없는 역할 힌트만 작성, `blocks`는 `normalizeStructuredBlueprint`에서 **수신 직후 1회 Fisher-Yates 셔플(`shuffleOnce`) 고정**.
+  - `Lv.2 중급` (`cloze`): 동일 JSON 스키마(`blocks: []`)로 핵심 키워드·속성값·메서드·조건식 4~8곳만 `{{slot_id}}` 플레이스홀더로 비운 `template`과 짧은 문맥 힌트(`slots`) 반환.
+  - `Lv.3 고급`: 기존 텍스트 프롬프트(`maxOutputTokens: 8192`)로 동작 원리·입출력·예외 처리 명세만 반환 (`structured: null`).
+- **Fallback 안전장치:** `Lv.1`/`Lv.2`에서 JSON 파싱 실패 또는 유효한 `{{slot_id}}`/블록 누락 시 예외를 던지지 않고 `{ rawText, structured: null }`로 반환해 기존 자유 에디터(`textarea`) + `FormattedContent`로 자동 Fallback.
+- **증분 설계(Incremental):** `accumulatedCode`가 비어 있지 않으면 프롬프트에 기존 코드를 포함해 기존 구조를 유지하면서 신규 기능 영역에만 `{{slot_n}}` 또는 증분 명세를 추가하도록 지시.
+- **`assembleTemplateCode(template, slotValues)`:** `{{slot_id}}`를 사용자 입력/조각 값으로 치환해 `CodePreview`용 단일 HTML/CSS/JS 코드를 생성.
 
 ### 4.3 `fetchCodeReview(apiKey, goal, difficulty, userCode): Promise<string>`
 - `generationConfig`: `maxOutputTokens: 8192`.
@@ -85,11 +111,14 @@ export interface ProjectSession {
 ---
 
 ## 5. UI 컴포넌트 맵 (`src/`)
-- **`src/App.tsx`**: `session`, `step`, `apiKey`, `goal`, `userCode`, `lastSubmittedCode`, `blueprint`, `reviewResult`, `loading` 상태 관리 및 `localStorage` 동기화.
+- **`src/App.tsx`**: `session`, `step`, `apiKey`, `goal`, `userCode`, `lastSubmittedCode`, `blueprint`, `structuredBlueprint`, `slotValues`, `slotBlockMap`, `editorMode`, `reviewResult`, `loading` 상태 관리 및 `localStorage` 동기화. 사보타주 복귀(`handleOpenCodeInEditor`) 시 `editorMode`를 `'raw'`로 자동 전환.
 - **`src/components/Header.tsx`**: 브랜드 헤더 및 4단계 스텝 인디케이터 (`0. PLAN / 1. GOAL / 2. BUILD / 3. REVIEW`).
 - **`src/components/PlanStep.tsx`**: 프로젝트 생성 폼(세션 없음) / 로드맵 보드, 진행률 바, 마일스톤 카드 선택, 초기화(세션 있음).
 - **`src/components/GoalStep.tsx`**: 마일스톤 목표 확인/편집, 난이도 선택, 누적 코드 기반 증분 설계 배지, 로드맵 복귀.
-- **`src/components/BuildStep.tsx`**: 설계도(`FormattedContent`) + 에디터/실시간 프리뷰 분할 워크벤치(`workbench-grid`) 및 미리보기 토글.
+- **`src/components/BuildStep.tsx`**: 설계도(`summary` 또는 `FormattedContent`) + 에디터 모드 전환 탭(`블록 조립/빈칸 채우기 모드` ↔ `직접 코드 편집`) + `InteractiveWorkbench` / `textarea` + `CodePreview` 분할 워크벤치(`workbench-grid`).
+- **`src/components/InteractiveWorkbench.tsx`**:
+  - `parsons` 모드(`Lv.1`): 1회 셔플 고정된 조각 칩 은행 클릭 배치, 활성 슬롯 자동 이동, 채워진 슬롯 클릭 시 은행 반환, 초기화.
+  - `cloze` 모드(`Lv.2`): 코드 내 `{{slot_id}}` 위치에 인라인 `<input>` 빈칸 렌더링 및 실시간 `userCode`·`CodePreview` 반영.
 - **`src/components/ReviewStep.tsx`**: 리뷰/사보타주 본문(`FormattedContent`) + 사보타주 코드 전용 `CodePreview` 패널 + 에디터 복귀/마일스톤 완료 액션.
 - **`src/components/CodePreview.tsx`**:
   - `<iframe sandbox="allow-scripts" srcDoc={...} />` 격리 실행 (450ms 디바운스 자동 실행 + 수동 **다시 실행**).
