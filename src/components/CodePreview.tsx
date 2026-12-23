@@ -161,7 +161,14 @@ export function CodePreview({ code }: CodePreviewProps) {
   return (
     <div className="preview-pane">
       <div className="preview-toolbar">
-        <span className="preview-title">실시간 미리보기 (HTML / CSS / JS)</span>
+        <div className="preview-toolbar-left">
+          <span className="window-dots" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="preview-title">preview.html</span>
+        </div>
         <button type="button" className="btn btn--secondary btn--sm" onClick={handleManualRun}>
           다시 실행
         </button>

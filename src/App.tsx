@@ -5,8 +5,19 @@ import { GoalStep } from './components/GoalStep';
 import { Header } from './components/Header';
 import { PlanStep } from './components/PlanStep';
 import { ReviewStep } from './components/ReviewStep';
-import { fetchBlueprint, fetchCodeReview, fetchProjectPlan } from './services/gemini';
-import type { Difficulty, Milestone, ProjectSession, Step } from './types/training';
+import {
+  assembleTemplateCode,
+  fetchBlueprint,
+  fetchCodeReview,
+  fetchProjectPlan,
+} from './services/gemini';
+import type {
+  Difficulty,
+  Milestone,
+  ProjectSession,
+  Step,
+  StructuredBlueprint,
+} from './types/training';
 import './App.css';
 
 const STORAGE_KEY = 'latias_project_session_v1';
@@ -56,6 +67,10 @@ export function App() {
     session ? formatMilestoneGoal(session.milestones[session.currentStepIndex]) : '',
   );
   const [blueprint, setBlueprint] = useState('');
+  const [structuredBlueprint, setStructuredBlueprint] = useState<StructuredBlueprint | null>(null);
+  const [slotValues, setSlotValues] = useState<Record<string, string>>({});
+  const [slotBlockMap, setSlotBlockMap] = useState<Record<string, string>>({});
+  const [editorMode, setEditorMode] = useState<'interactive' | 'raw'>('interactive');
   const [userCode, setUserCode] = useState(() => session?.accumulatedCode ?? '');
   const [lastSubmittedCode, setLastSubmittedCode] = useState('');
   const [reviewResult, setReviewResult] = useState('');
@@ -74,6 +89,13 @@ export function App() {
   }, [session]);
 
   const activeMilestone = session?.milestones[session.currentStepIndex];
+
+  const resetBlueprintState = () => {
+    setBlueprint('');
+    setStructuredBlueprint(null);
+    setSlotValues({});
+    setSlotBlockMap({});
+  };
 
   // 0단계: 프로젝트 마스터 플랜(마일스톤) 생성
   const handleCreatePlan = async () => {
@@ -94,7 +116,7 @@ export function App() {
       setGoal(formatMilestoneGoal(milestones[0]));
       setUserCode('');
       setLastSubmittedCode('');
-      setBlueprint('');
+      resetBlueprintState();
       setReviewResult('');
     } catch (error) {
       alert(error instanceof Error ? error.message : '프로젝트 로드맵 생성 중 오류가 발생했습니다.');
@@ -125,14 +147,23 @@ export function App() {
     try {
       const accumulated = session?.accumulatedCode ?? '';
       const result = await fetchBlueprint(apiKey.trim(), goal, difficulty, accumulated);
-      setBlueprint(result);
+      setBlueprint(result.rawText);
+      setStructuredBlueprint(result.structured);
+      setSlotValues({});
+      setSlotBlockMap({});
 
-      if (accumulated.trim()) {
-        setUserCode(accumulated);
-      } else if (!userCode.trim()) {
-        const blueprintCode = extractCodeBlock(result);
-        if (blueprintCode) {
-          setUserCode(blueprintCode);
+      if (result.structured) {
+        setEditorMode('interactive');
+        setUserCode(assembleTemplateCode(result.structured.template, {}));
+      } else {
+        setEditorMode('raw');
+        if (accumulated.trim()) {
+          setUserCode(accumulated);
+        } else if (!userCode.trim()) {
+          const blueprintCode = extractCodeBlock(result.rawText);
+          if (blueprintCode) {
+            setUserCode(blueprintCode);
+          }
         }
       }
       setStep('BUILD');
@@ -140,6 +171,17 @@ export function App() {
       alert(error instanceof Error ? error.message : '설계도 생성 중 오류가 발생했습니다.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSlotChange = (
+    nextValues: Record<string, string>,
+    nextBlockMap: Record<string, string>,
+  ) => {
+    setSlotValues(nextValues);
+    setSlotBlockMap(nextBlockMap);
+    if (structuredBlueprint) {
+      setUserCode(assembleTemplateCode(structuredBlueprint.template, nextValues));
     }
   };
 
@@ -163,6 +205,7 @@ export function App() {
 
   const handleOpenCodeInEditor = (code: string) => {
     setUserCode(code);
+    setEditorMode('raw');
     setStep('BUILD');
   };
 
@@ -193,7 +236,7 @@ export function App() {
     setSession(updatedSession);
     setUserCode(verifiedCode);
     setLastSubmittedCode('');
-    setBlueprint('');
+    resetBlueprintState();
     setReviewResult('');
     setGoal(formatMilestoneGoal(updatedMilestones[nextIndex]));
     setStep('PLAN');
@@ -203,7 +246,7 @@ export function App() {
     setSession(null);
     setProjectGoal('');
     setGoal('');
-    setBlueprint('');
+    resetBlueprintState();
     setUserCode('');
     setLastSubmittedCode('');
     setReviewResult('');
@@ -211,7 +254,7 @@ export function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className={step === 'BUILD' ? 'app-shell app-shell--wide' : 'app-shell'}>
       <Header step={step} />
 
       {step === 'PLAN' && (
@@ -252,6 +295,12 @@ export function App() {
           difficulty={difficulty}
           goal={goal}
           blueprint={blueprint}
+          structuredBlueprint={structuredBlueprint}
+          slotValues={slotValues}
+          slotBlockMap={slotBlockMap}
+          editorMode={editorMode}
+          onEditorModeChange={setEditorMode}
+          onSlotChange={handleSlotChange}
           userCode={userCode}
           onUserCodeChange={setUserCode}
           loading={loading}

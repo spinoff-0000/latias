@@ -1,24 +1,54 @@
 :root {
-  --bg-canvas: #0d1117;
-  --bg-surface: #161b22;
-  --bg-elevated: #1c2128;
-  --bg-code: #0a0e14;
-  --border-default: #30363d;
-  --border-muted: #21262d;
+  /* Surface Hierarchy (Linear / Vercel dark 3-tier) */
+  --bg-canvas: #090b10;
+  --bg-surface: #11151c;
+  --bg-elevated: #171c26;
+  --bg-code: #07090e;
+  --bg-hover: #1e2430;
 
-  --text-primary: #e6edf3;
-  --text-secondary: #8b949e;
-  --text-muted: #6e7681;
+  /* Crisp 1px Borders */
+  --border-default: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --border-muted: rgba(255, 255, 255, 0.06);
 
-  --accent-primary: #58a6ff;
-  --accent-btn: #1f6feb;
-  --accent-btn-hover: #388bfd;
-  --accent-soft: rgba(56, 139, 253, 0.14);
-  --accent-border: rgba(56, 139, 253, 0.4);
+  /* Typography Colors */
+  --text-primary: #edf2f7;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
 
-  --warn-soft: rgba(210, 153, 34, 0.12);
-  --warn-border: rgba(210, 153, 34, 0.4);
-  --warn-text: #e3b341;
+  /* Single Accent + Semantic States */
+  --accent-primary: #60a5fa;
+  --accent-btn: #2563eb;
+  --accent-btn-hover: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-border: rgba(96, 165, 250, 0.42);
+  --accent-ring: rgba(59, 130, 246, 0.24);
+
+  --success-text: #4ade80;
+  --success-soft: rgba(34, 197, 94, 0.14);
+  --success-border: rgba(74, 222, 128, 0.42);
+
+  --warn-text: #fbbf24;
+  --warn-soft: rgba(245, 158, 11, 0.12);
+  --warn-border: rgba(251, 191, 36, 0.4);
+
+  --error-text: #f87171;
+  --error-soft: rgba(239, 68, 68, 0.14);
+  --error-border: rgba(248, 113, 113, 0.45);
+
+  /* 4px / 8px Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* 3-Tier Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
 
   --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
@@ -50,4 +80,30 @@ body {
 
 #root {
   min-height: 100vh;
+}
+
+/* Unified Dark Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.28);
 }
